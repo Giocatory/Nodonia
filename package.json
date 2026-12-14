@@ -1,0 +1,15 @@
+{
+  "name": "nodonia",
+  "version": "1.5.0",
+  "description": "Учебный симулятор распределённых систем и блокчейна: Raft, Paxos, PBFT, PoW/PoS, CRDT, DHT. Работает в браузере, без сервера.",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "build": "node tools/build.js",
+    "serve": "node tools/serve.js",
+    "e2e": "node tools/e2e.js",
+    "check": "npm test && npm run build"
+  }
+}

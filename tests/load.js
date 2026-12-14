@@ -1,14 +1,15 @@
-/* Загрузчик скриптов симулятора в Node (без DOM): общий для тестов. */
-const fs = require('fs'), path = require('path'), vm = require('vm');
-const root = process.env.ND_ROOT || path.join(__dirname, '..', 'nodonia');
-function load(files) {
-  const ctx = { console, Math, JSON, Date, Object, Array, String, Number, Set, Map, Uint8Array, Uint32Array, DataView, BigInt, TextEncoder, setTimeout, clearTimeout, Error, isFinite, isNaN, parseInt, parseFloat, Symbol, Promise, RegExp, Boolean, unescape, encodeURIComponent, decodeURIComponent, Infinity, NaN, undefined, Float64Array, Int32Array, ArrayBuffer, WeakMap };
-  ctx.globalThis = ctx; ctx.window = undefined; vm.createContext(ctx);
-  for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
-  return ctx;
-}
-function manifest(dirs) { // все .js по каталогам в порядке имён
-  const out = []; for (const d of dirs) { const p = path.join(root, 'scripts', d); if (!fs.existsSync(p)) continue; for (const f of fs.readdirSync(p).sort()) if (f.endsWith('.js')) out.push('scripts/' + d + '/' + f); } return out;
-}
-const CORE = ['scripts/core/util.js', 'scripts/core/sim.js', 'scripts/core/scheme.js', 'scripts/core/console.js'];
-module.exports = { load, manifest, CORE, root };
+/* Загрузка DOM-независимой части Нодонии в Node для тестов. */
+'use strict';
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const FILES = ['core/util', 'core/sim', 'core/scheme', 'core/console', 'core/chaos', 'core/verify', 'core/toolkit', 'core/ecdsa',
+  'proto/gossip', 'proto/raft', 'proto/election', 'proto/paxos', 'proto/twopc', 'proto/pbft', 'proto/quorum', 'proto/crdt', 'proto/clocks', 'proto/failure', 'proto/pow', 'proto/pos', 'proto/services', 'proto/streamlog', 'proto/extra', 'proto/kademlia', 'proto/htlc', 'proto/tendermint',
+  'chain/merkle', 'chain/wallet', 'chain/ledger', 'chain/vm',
+  'content/help', 'content/glossary', 'content/atlas', 'content/quiz', 'content/labs-proto', 'content/labs-chain', 'content/labs-arch', 'content/labs-chain2', 'content/labs-dht', 'content/labs-extra', 'content/tasks', 'content/templates'];
+module.exports = function load() {
+  globalThis.window = undefined;
+  if (!globalThis.ND || !globalThis.ND.Sim) for (const f of FILES) vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'scripts', f + '.js'), 'utf8'), { filename: f });
+  globalThis.ND.Sim.strict = true;   // в тестах ошибки протоколов не глотаются
+  return globalThis.ND;
+};
+module.exports.ROOT = ROOT; module.exports.FILES = FILES;
